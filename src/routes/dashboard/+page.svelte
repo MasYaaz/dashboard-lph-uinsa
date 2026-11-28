@@ -1,8 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import type { PageData, ActionData } from './$types';
 	import {
-		Plus,
 		Clock,
 		Calendar,
 		Search,
@@ -61,15 +59,15 @@
 			</p>
 		</div>
 
-		{#if userRole === 'ADMINISTRASI'}
-			<a
-				href={resolve(`/dashboard/pelaku-usaha`)}
+		<form method="POST" action="?/exportExcel">
+			<button
+				type="submit"
 				class="inline-flex h-11 items-center gap-2 rounded-full bg-[#059669] px-5 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#047857]"
 			>
-				<Plus class="h-4 w-4" />
-				<span>Tambah Data</span>
-			</a>
-		{/if}
+				<FileSpreadsheet class="h-4 w-4" />
+				<span>Export to Excel ({userRole})</span>
+			</button>
+		</form>
 	</div>
 
 	<!-- 4 TOP STATS CARDS -->
@@ -222,16 +220,6 @@
 					• {pelakuUsahaList.length} data
 				</span>
 			</div>
-
-			<form method="POST" action="?/exportExcel">
-				<button
-					type="submit"
-					class="inline-flex h-10 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/60 px-4 text-xs font-bold text-[#059669] transition-all hover:bg-emerald-100"
-				>
-					<FileSpreadsheet class="h-4 w-4" />
-					<span>Export to Excel ({userRole})</span>
-				</button>
-			</form>
 		</div>
 
 		<div class="overflow-x-auto">

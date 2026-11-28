@@ -165,10 +165,10 @@ async function runMigration() {
 		`);
 
 		console.log('✅ Schema migration applied successfully.');
-	} catch (error: any) {
+	} catch (error: unknown) {
 		exitCode = 1;
 		console.error('\n❌ Migration failed:');
-		console.error(error?.message || error);
+		console.error(error instanceof Error ? error.message : String(error));
 	} finally {
 		await sql.end({ timeout: 5 });
 		process.exit(exitCode);

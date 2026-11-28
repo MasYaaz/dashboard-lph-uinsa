@@ -66,10 +66,10 @@ async function runSeed() {
 		`;
 
 		console.log('✅ Sample data seeded successfully.');
-	} catch (error: any) {
+	} catch (error: unknown) {
 		exitCode = 1;
 		console.error('\n❌ Seeding failed:');
-		console.error(error?.message || error);
+		console.error(error instanceof Error ? error.message : String(error));
 	} finally {
 		await sql.end({ timeout: 5 });
 		process.exit(exitCode);

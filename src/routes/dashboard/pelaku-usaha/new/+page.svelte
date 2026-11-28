@@ -323,7 +323,7 @@
 							id="kontak_penyelia"
 							name="kontak_penyelia"
 							value={form?.values?.kontak_penyelia ?? ''}
-							placeholder="Ibu Rina (0812 3456 7890)"
+							placeholder="0812 3456 7890"
 							required
 							class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-900 focus:border-[#059669] focus:outline-none"
 						/>
