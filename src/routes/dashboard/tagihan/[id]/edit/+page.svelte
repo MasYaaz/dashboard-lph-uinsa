@@ -15,15 +15,31 @@
 		catatan: string;
 	}
 
-	// Inisialisasi state array dinamis yang dapat di-edit langsung
-	let itemsTransaksi = $derived<ItemTransaksi[]>(
-		(data.itemsTagihan ?? []).map((item) => ({
+	function buatItemReaktif(
+		jenis: JenisTransaksiEnum = 'BIAYA_LAIN',
+		jumlah: number = 0,
+		catatan: string = ''
+	): ItemTransaksi {
+		// Dibungkus $state agar bind:value pada input di dalam array tetap reaktif
+		let item = $state<ItemTransaksi>({
 			id: crypto.randomUUID(),
-			jenis_transaksi: item.jenis_transaksi,
-			jumlah_uang: item.jumlah_uang,
-			catatan: item.catatan ?? ''
-		}))
-	);
+			jenis_transaksi: jenis,
+			jumlah_uang: jumlah,
+			catatan
+		});
+		return item;
+	}
+
+	function mapItemsFromData(rawItems: PageData['itemsTagihan']): ItemTransaksi[] {
+		const mapped = (rawItems ?? []).map((item) =>
+			buatItemReaktif(item.jenis_transaksi, item.jumlah_uang, item.catatan ?? '')
+		);
+
+		return mapped.length > 0 ? mapped : [buatItemReaktif()];
+	}
+
+	// Writable $derived (lolos aturan eslint svelte/prefer-writable-derived tanpa $effect)
+	let itemsTransaksi = $derived<ItemTransaksi[]>(mapItemsFromData(data.itemsTagihan));
 
 	const opsiJenisTransaksi: { value: JenisTransaksiEnum; label: string }[] = [
 		{ value: 'TRANSPORT_TALANGAN', label: 'Transport Talangan' },
@@ -41,10 +57,7 @@
 
 	/** Menambahkan baris rincian biaya kosong ke invoice yang sedang diedit. */
 	function tambahItem() {
-		itemsTransaksi = [
-			...itemsTransaksi,
-			{ id: crypto.randomUUID(), jenis_transaksi: 'BIAYA_LAIN', jumlah_uang: 0, catatan: '' }
-		];
+		itemsTransaksi = [...itemsTransaksi, buatItemReaktif()];
 	}
 
 	/** Menghapus baris rincian jika masih ada item lain yang tersisa. */
@@ -288,9 +301,9 @@
 				</div>
 
 				<div class="space-y-1 border-t border-emerald-100 pt-4">
-					<span class="text-[11px] font-bold tracking-wider text-[#059669] uppercase"
-						>Total Akhir Tagihan</span
-					>
+					<span class="text-[11px] font-bold tracking-wider text-[#059669] uppercase">
+						Total Akhir Tagihan
+					</span>
 					<p class="text-3xl font-extrabold text-[#059669]">
 						{formatRupiah(totalNominalUang)}
 					</p>
